@@ -1,0 +1,425 @@
+{
+  "info": {
+    "name": "TaskFlow - JSONPlaceholder Todos",
+    "description": "API requests used by the TaskFlow task manager (IT 109 final project).\n\nAPI: JSONPlaceholder, Todos resource. No API key or login is needed.\n\nVariables (Collection > Variables tab):\n- baseUrl = https://jsonplaceholder.typicode.com\n- taskId  = 1 (the task used by GET one, PUT, PATCH, and DELETE)\n\nEvery request has tests (the Tests / Post-response tab) that check the status code and the data that comes back. Run them all at once with the Collection Runner.\n\nNote: JSONPlaceholder only SIMULATES POST, PUT, PATCH, and DELETE. It answers like a real server but saves nothing, so sending GET again always returns the original data. The folder 'Error and limitation checks' shows this.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level tests: these run after EVERY request in the collection.",
+          "pm.test('Response time is under 3 seconds', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+          "});",
+          "",
+          "pm.test('Response is JSON (Content-Type header)', function () {",
+          "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonplaceholder.typicode.com",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "CRUD requests",
+      "description": "The five requests TaskFlow sends: Read (GET), Create (POST), Update (PUT and PATCH), Delete (DELETE).",
+      "item": [
+        {
+          "name": "1. GET all tasks (Read)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const tasks = pm.response.json();",
+                  "",
+                  "pm.test('Response is a list of 20 tasks (because of _limit=20)', function () {",
+                  "    pm.expect(tasks).to.be.an('array');",
+                  "    pm.expect(tasks.length).to.eql(20);",
+                  "});",
+                  "",
+                  "pm.test('Every task has the fields TaskFlow uses, with the right types', function () {",
+                  "    tasks.forEach(function (task) {",
+                  "        pm.expect(task.userId).to.be.a('number');",
+                  "        pm.expect(task.id).to.be.a('number');",
+                  "        pm.expect(task.title).to.be.a('string');",
+                  "        pm.expect(task.completed).to.be.a('boolean');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/todos?_limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos"],
+              "query": [
+                {
+                  "key": "_limit",
+                  "value": "20",
+                  "description": "Only return the first 20 tasks (the API has 200)."
+                }
+              ]
+            },
+            "description": "Loads the task list. TaskFlow sends this when the page opens and when you click 'Reload from API'.\n\nExpected: 200 OK and a JSON array of 20 tasks."
+          },
+          "response": []
+        },
+        {
+          "name": "2. GET one task (Read)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('The task returned is the one we asked for', function () {",
+                  "    const task = pm.response.json();",
+                  "    pm.expect(task.id).to.eql(Number(pm.collectionVariables.get('taskId')));",
+                  "    pm.expect(task).to.have.all.keys('userId', 'id', 'title', 'completed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/todos/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos", "{{taskId}}"]
+            },
+            "description": "Gets a single task by its id (a path parameter). Useful in Postman for checking one record.\n\nExpected: 200 OK and one task object."
+          },
+          "response": []
+        },
+        {
+          "name": "3. POST a new task (Create)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const sent = JSON.parse(pm.request.body.raw);",
+                  "const created = pm.response.json();",
+                  "",
+                  "pm.test('The API gave the new task an id', function () {",
+                  "    pm.expect(created.id).to.be.a('number');",
+                  "    console.log('New id from the API:', created.id, '(JSONPlaceholder always returns 201)');",
+                  "});",
+                  "",
+                  "pm.test('The task sent back matches what we sent', function () {",
+                  "    pm.expect(created.title).to.eql(sent.title);",
+                  "    pm.expect(created.userId).to.eql(sent.userId);",
+                  "    pm.expect(created.completed).to.eql(sent.completed);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=UTF-8",
+                "description": "Tells the server the body is JSON."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"title\": \"Finish the IT 109 slides\",\n  \"completed\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/todos",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos"]
+            },
+            "description": "Creates a task. TaskFlow sends this from the 'Add a task' form.\n\nBody: userId, title, completed (no id: the server gives the id).\n\nExpected: 201 Created and the same task with \"id\": 201. The task is NOT really saved (simulated)."
+          },
+          "response": []
+        },
+        {
+          "name": "4. PUT a task (Update - edit title)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const sent = JSON.parse(pm.request.body.raw);",
+                  "const updated = pm.response.json();",
+                  "",
+                  "pm.test('The task sent back has the new title', function () {",
+                  "    pm.expect(updated.title).to.eql(sent.title);",
+                  "});",
+                  "",
+                  "pm.test('The id did not change', function () {",
+                  "    pm.expect(updated.id).to.eql(Number(pm.collectionVariables.get('taskId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=UTF-8",
+                "description": "Tells the server the body is JSON."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"id\": 1,\n  \"title\": \"Buy groceries for the week\",\n  \"completed\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/todos/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos", "{{taskId}}"]
+            },
+            "description": "Replaces the WHOLE task. TaskFlow sends this when you edit a title and click Save.\n\nPUT needs every field (userId, id, title, completed), not only the one that changed.\n\nExpected: 200 OK and the updated task."
+          },
+          "response": []
+        },
+        {
+          "name": "5. PATCH a task (Update - mark done)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('completed has the value we sent', function () {",
+                  "    const sent = JSON.parse(pm.request.body.raw);",
+                  "    pm.expect(pm.response.json().completed).to.eql(sent.completed);",
+                  "});",
+                  "",
+                  "pm.test('The other fields are still there (PATCH changes only what we send)', function () {",
+                  "    pm.expect(pm.response.json()).to.have.all.keys('userId', 'id', 'title', 'completed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=UTF-8",
+                "description": "Tells the server the body is JSON."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/todos/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos", "{{taskId}}"]
+            },
+            "description": "Changes ONLY the fields in the body. TaskFlow sends this when you tick or untick the Done checkbox.\n\nExpected: 200 OK and the full task with \"completed\": true."
+          },
+          "response": []
+        },
+        {
+          "name": "6. DELETE a task (Delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Body is an empty object {}', function () {",
+                  "    pm.expect(pm.response.json()).to.eql({});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/todos/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos", "{{taskId}}"]
+            },
+            "description": "Deletes a task. TaskFlow sends this after you confirm in the 'Delete this task?' box. No body.\n\nExpected: 200 OK and {} (simulated: the task is not really removed)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error and limitation checks",
+      "description": "Requests that show how the API answers when something is wrong, and that it only simulates saving. TaskFlow turns these answers into friendly messages.",
+      "item": [
+        {
+          "name": "7. GET a task that does not exist (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Body is an empty object {}', function () {",
+                  "    pm.expect(pm.response.json()).to.eql({});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/todos/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos", "999"]
+            },
+            "description": "There are only 200 tasks, so id 999 does not exist.\n\nExpected: 404 Not Found. In TaskFlow this shows: 'That task was not found on the server (404 Not Found).'"
+          },
+          "response": []
+        },
+        {
+          "name": "8. GET the task we just POSTed (proves POST is simulated)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404: the new task was never saved', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/todos/201",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos", "201"]
+            },
+            "description": "POST always answers with id 201, but asking for task 201 afterwards gives 404. This is why TaskFlow gives new tasks its own ids (201, 202, ...) and changes them on the page only."
+          },
+          "response": []
+        },
+        {
+          "name": "9. PUT on a new task (404, the server has no task 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404: there is nothing on the server to update', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=UTF-8",
+                "description": "Tells the server the body is JSON."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"id\": 201,\n  \"title\": \"Edited new task\",\n  \"completed\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/todos/201",
+              "host": ["{{baseUrl}}"],
+              "path": ["todos", "201"]
+            },
+            "description": "Shows the limitation: a task created with POST does not exist on the server, so PUT answers 404."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

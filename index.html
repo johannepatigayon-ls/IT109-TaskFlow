@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  TaskFlow - index.html
+  The page layout (the "skeleton"). It has no logic of its own:
+  app.js fills in the task table and reacts to the buttons and the form.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow - Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top bar with the app name -->
+  <header class="app-header">
+    <div class="container">
+      <h1>TaskFlow</h1>
+      <p class="subtitle">A simple task manager connected to the JSONPlaceholder REST API</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- CREATE: the form for adding a task (sent to the API with POST) -->
+    <section class="card" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add a task</h2>
+
+      <!-- novalidate: we do our own validation in app.js so the messages look the same everywhere -->
+      <form id="add-form" novalidate>
+        <label for="title-input">Task title</label>
+        <div class="form-row">
+          <input id="title-input" name="title" type="text" autocomplete="off"
+                 placeholder="e.g. Finish the IT 109 slides"
+                 aria-describedby="title-hint title-error">
+          <button type="submit" id="add-button" class="btn btn-primary">Add task</button>
+        </div>
+        <p id="title-hint" class="hint">
+          3 to 100 characters. <span id="char-count">0 / 100</span>
+        </p>
+        <!-- Validation message appears here (hidden until there is an error) -->
+        <p id="title-error" class="field-error" hidden></p>
+      </form>
+    </section>
+
+    <!-- READ: the list of tasks (loaded from the API with GET),
+         plus UPDATE (edit, done/undone) and DELETE buttons on each row -->
+    <section class="card" aria-labelledby="list-heading">
+      <div class="list-header">
+        <h2 id="list-heading">Tasks</h2>
+        <button type="button" id="reload-button" class="btn btn-secondary">Reload from API</button>
+      </div>
+
+      <!-- Filter: All / Pending / Completed. It filters the list already on the page
+           (no new API request), so changes made in this session stay visible. -->
+      <div class="filters" role="group" aria-label="Show tasks">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+          All <span class="count" id="count-all">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">
+          Pending <span class="count" id="count-pending">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">
+          Completed <span class="count" id="count-completed">0</span>
+        </button>
+      </div>
+
+      <p class="note">
+        JSONPlaceholder only simulates saving: changes show here after the API confirms them,
+        and "Reload from API" brings back the original tasks.
+      </p>
+
+      <!-- Loading indicator: shown while a request to the API is running -->
+      <div id="loading" class="loading" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="loading-text">Loading...</span>
+      </div>
+
+      <!-- Error box: shown when the task list could not be loaded -->
+      <div id="error-box" class="error-box" role="alert" hidden>
+        <p id="error-text"></p>
+        <button type="button" id="retry-button" class="btn btn-secondary">Try again</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="task-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-check">Done</th>
+              <th scope="col" class="col-id">#</th>
+              <th scope="col">Task</th>
+              <th scope="col" class="col-user">User</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <!-- app.js puts one <tr> per task in here -->
+          <tbody id="task-list"></tbody>
+        </table>
+      </div>
+
+      <p id="empty-message" class="empty" hidden>No tasks to show.</p>
+    </section>
+
+  </main>
+
+  <footer class="app-footer container">
+    Data from the JSONPlaceholder API: https://jsonplaceholder.typicode.com/todos
+  </footer>
+
+  <!-- DELETE confirmation box. <dialog> is a built-in HTML element for pop-up boxes.
+       method="dialog" closes the box and remembers which button was clicked (its value). -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Delete this task?</h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-buttons">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="delete" class="btn btn-danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Success and error messages ("toasts") pop up here -->
+  <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
