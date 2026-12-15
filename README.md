@@ -34,8 +34,9 @@ TaskFlow is a small web app for keeping track of tasks. You can **view, add, edi
 | `app.js` | All the logic, in 15 commented sections (API helper, CRUD functions, validation, drawing the list) |
 | `TaskFlow.postman_collection.json` | Postman collection with every request and its tests |
 | `DATA_MAPPING.md` | Data mapping table (app fields ↔ API fields) |
+| `API_DataMapping.pdf` | The data mapping document in PDF form |
+| `TaskFlow_Presentation.pptx` | Slides used in the video presentation |
 | `README.md` | This file |
-| `DEFENSE_GUIDE.md` | How the project was built, code walkthrough, demo scripts, and likely questions for the presentation |
 
 ## How to run it on localhost
 
