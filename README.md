@@ -118,6 +118,5 @@ The **Error and limitation checks** folder shows a `404` for a task that doesn't
 
 | Member | Role |
 |---|---|
-| *(name)* | *(role)* |
-| *(name)* | *(role)* |
-| *(name)* | *(role)* |
+| Johanne Patigayon | Project Lead & Front-end Developer |
+| Achilles Dylan S. Barcelona | API Integration Developer & QA / Documentation |
